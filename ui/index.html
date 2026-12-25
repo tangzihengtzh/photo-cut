@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PhotoCut</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body class="empty" data-view="edit">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" class="brandmark">
+          <rect width="36" height="36" rx="10" />
+          <path d="M8 11H25V28M11 8V25H28M15 21L21 15" /></svg
+        >PhotoCut
+      </div>
+      <nav>
+        <button data-icon="grid" id="libraryTab">资源库</button
+        ><button data-icon="quad" id="editTab">矫正</button>
+      </nav>
+      <div class="actions">
+        <div class="split">
+          <button data-icon="import" data-import="files">导入</button
+          ><button data-icon="down" id="menuBtn" title="更多导入方式"></button>
+        </div>
+        <div id="menu" hidden>
+          <button data-import="files" data-icon="photo">导入照片 <kbd>Ctrl O</kbd></button>
+          <button data-import="folder" data-icon="folder">打开文件夹</button>
+          <label><input type="checkbox" class="recursive" checked />包含子文件夹</label>
+        </div>
+        <button data-icon="export" class="primary" id="exportBtn">导出<span id="exportCount"></span></button>
+      </div>
+    </header>
+    <section id="start">
+      <div class="intro">
+        <svg class="prints" viewBox="0 0 420 240" role="img" aria-label="四点透视矫正示意图">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#295578" />
+              <stop offset=".7" stop-color="#86c9cb" />
+              <stop offset="1" stop-color="#f4dab3" />
+            </linearGradient>
+            <linearGradient id="lake" x1="0" x2=".12" y1="0" y2="1">
+              <stop stop-color="#679b9d" />
+              <stop offset="1" stop-color="#103142" />
+            </linearGradient>
+            <linearGradient id="sunset" x1="0" y1="0" x2=".1" y2="1">
+              <stop stop-color="#625276" />
+              <stop offset="1" stop-color="#ffc18e" />
+            </linearGradient>
+            <linearGradient id="dusk" x1="0" x2="0" y1="0" y2="1">
+              <stop stop-color="#293943" />
+              <stop offset="1" stop-color="#a4c0d0" />
+            </linearGradient>
+          </defs>
+          <g transform="translate(54 66) rotate(-16 83 66)">
+            <rect width="176" height="134" rx="7" fill="#53545f" />
+            <rect x="5" y="5" width="166" height="124" rx="4" fill="url(#sunset)" />
+            <circle cx="40" cy="59" r="16" fill="#ffe7c0" />
+            <path d="M5 82L45 78 72 55 171 90V129H5" fill="#875262" />
+            <path d="M5 85Q57 91 97 117L171 82V129H5" fill="#362d43" />
+          </g>
+          <g transform="translate(191 53) rotate(13 83 65)">
+            <rect width="176" height="134" rx="7" fill="#4e575e" />
+            <rect x="5" y="5" width="166" height="124" rx="4" fill="url(#dusk)" />
+            <path d="M5 98L88 65 135 91 171 69V129H5" fill="#486074" />
+            <path d="M5 110L111 117 171 87V129H5" fill="#222c40" />
+          </g>
+          <g transform="translate(97 34)">
+            <rect width="226" height="167" rx="9" fill="#2b353a" stroke="#64737b" />
+            <path fill="url(#sky)" d="M7 7h212v108H7z" />
+            <circle cx="158" cy="54" r="25" fill="#ffe9be" />
+            <path fill="#6d9aa5" d="M7 87 42 58 74 86 117 63 166 82 198 53 219 77V116H7z" />
+            <path fill="#346075" d="M7 95 72 41 89 55 97 52 142 93 186 80 219 96V120H7z" />
+            <path fill="#daeff0" d="M42 66 72 41 89 55 97 52 121 74 97 60 92 64 70 50 58 67 60 56Z" />
+            <path fill="#183f51" d="M7 87 49 97 88 79 139 105 171 86 182 92 219 65V112H7z" />
+            <path fill="url(#lake)" d="M7 107h212v53H7z" />
+            <path fill="#153447" d="M7 107h114l-33 15-14-5-29 8zM154 107h65v22Z" />
+            <path
+              stroke="#c6f7e4"
+              opacity=".5"
+              d="M139 116h30m-19 4h17m-36 5h32m8 3h10m-34 6h16m-61 11h31m-89-9h35"
+            />
+            <path fill="#0b2431" d="M7 117q31 3 73 25l38 5 20 13H7zm212 9q-15 9-73 34h73Z" />
+            <g stroke="#97f7d6" fill="none">
+              <path d="M16 17 10 150 215 145 204 10Z" stroke-width="1.7" />
+              <path opacity=".42" d="M78 15 76 148M143 13 146 147M14 60 208 55M12 105 211 100" />
+            </g>
+            <g fill="#98fbd8" stroke="#17342d" stroke-width="2">
+              <circle cx="16" cy="17" r="5.5" />
+              <circle cx="10" cy="150" r="5.5" />
+              <circle cx="215" cy="145" r="5.5" />
+              <circle cx="204" cy="10" r="5.5" />
+            </g>
+          </g>
+        </svg>
+        <h1>导入照片，开始矫正</h1>
+        <p>将照片或文件夹拖到这里，标记四个角即可校正透视。</p>
+        <div class="row">
+          <button data-icon="photo" data-import="files" class="primary">导入照片</button
+          ><button data-icon="folder" data-import="folder" class="secondary">打开文件夹</button>
+        </div>
+        <label><input type="checkbox" class="recursive" checked />包含子文件夹</label>
+      </div>
+      <footer>JPEG　 PNG　 WebP　 TIFF　 BMP　 GIF　 等格式</footer>
+    </section>
+    <main>
+      <aside id="sidebar">
+        <h2>资源库</h2>
+        <div id="filters"></div>
+        <div class="section-title">
+          文件夹<button data-icon="plus" class="small" data-import="folder" title="添加文件夹"></button>
+        </div>
+        <div id="folders" class="scroll"></div>
+        <div class="bottom">
+          <button data-icon="keys" id="keys">快捷键 <kbd>?</kbd></button>
+        </div>
+      </aside>
+      <section id="gridview">
+        <div class="toolbar">
+          <h2 id="collection"></h2>
+          <span id="total" class="muted"></span>
+          <div class="spacer"></div>
+          <div class="search" data-icon="search">
+            <input id="query" placeholder="搜索文件名" type="search" />
+          </div>
+          <button id="sort" data-icon="sort" title="按文件名排序">升序</button>
+          <input aria-label="缩略图大小" type="range" id="tileSize" min="130" max="320" value="204" />
+        </div>
+        <div id="grid" class="scroll"></div>
+        <div class="bar">
+          <span id="tip">双击照片进入矫正</span>
+          <div class="spacer"></div>
+          <div class="selection"></div>
+        </div>
+      </section>
+      <section id="editor">
+        <div class="toolbar">
+          <button data-icon="left" id="prev" title="上一张  ←"></button><span id="position"></span
+          ><button data-icon="right" id="next" title="下一张  →"></button>
+          <div class="divider"></div>
+          <strong id="filename"></strong><button id="star" data-icon="star" title="收藏  F"></button>
+          <div class="spacer"></div>
+          <span id="saveStatus"></span>
+        </div>
+        <div id="stage">
+          <canvas id="canvas"></canvas>
+          <div id="loadMsg"></div>
+          <div id="readOnly" hidden></div>
+          <div id="previewTag" hidden>矫正预览</div>
+        </div>
+        <div class="bar tools">
+          <button data-icon="expand" id="fit" title="适应窗口  0">适应</button>
+          <button data-icon="minus" id="zoomOut" title="缩小"></button
+          ><button id="zoom" title="实际大小  1">100%</button
+          ><button data-icon="plus" id="zoomIn" title="放大"></button>
+          <div class="spacer"></div>
+          <button data-icon="lines" id="guides" title="三分线  G"></button>
+          <div class="divider"></div>
+          <button data-icon="eye" id="compare" title="切换预览  P">预览</button>
+        </div>
+      </section>
+      <aside id="inspector" class="scroll">
+        <div class="toolbar">
+          <h2 data-icon="quad">四点矫正</h2>
+          <div class="spacer"></div>
+          <button id="undo" data-icon="undo" title="撤销  Ctrl Z"></button
+          ><button id="redo" data-icon="redo" title="重做  Ctrl Y"></button>
+        </div>
+        <section>
+          <div class="row">
+            <b id="step">定位角点</b>
+            <div class="spacer"></div>
+            <span id="stepCount"></span>
+          </div>
+          <div id="pointList"></div>
+          <div class="row">
+            <button data-icon="corners" id="entire" class="secondary">贴合全图</button
+            ><button data-icon="reset" id="reset" class="secondary">重置</button>
+          </div>
+        </section>
+        <section>
+          <div class="row">
+            <b>矫正效果</b>
+            <div class="spacer"></div>
+            <span id="outSize" class="muted"></span>
+          </div>
+          <button id="mini"><canvas hidden></canvas><span>标记四个角后生成预览</span></button>
+          <button data-icon="copy" class="secondary" id="sync">同步到所选照片</button>
+        </section>
+        <section id="info"></section>
+      </aside>
+      <section id="filmstrip">
+        <div class="bar">
+          <b data-icon="film">胶片栏</b><span class="muted" id="filmCount"></span>
+          <div class="spacer"></div>
+          <div class="selection"></div>
+        </div>
+        <div id="strip" class="scroll"></div>
+      </section>
+    </main>
+    <dialog id="exportDialog">
+      <div class="dialog-head">
+        <h2 data-icon="export">导出照片</h2>
+        <button data-icon="x" data-close></button>
+      </div>
+      <form id="exportForm">
+        <label>导出范围<select id="scope"></select></label>
+        <label
+          >图片格式<select id="format">
+            <option value="jpg">JPEG</option>
+            <option value="png">PNG</option>
+            <option value="webp">WebP · 无损</option>
+            <option value="tiff">TIFF</option>
+            <option value="bmp">BMP</option>
+            <option value="gif">GIF · 单帧</option>
+            <option value="tga">TGA</option>
+            <option value="qoi">QOI</option>
+          </select></label
+        >
+        <label id="jpeg"
+          >图像质量<input type="range" min="1" max="100" value="95" id="quality" /><output id="level"
+            >95</output
+          ></label
+        >
+        <label
+          >文件命名<select id="naming">
+            <option value="original">原文件名 + _cut</option>
+            <option value="number">连续编号</option>
+          </select></label
+        >
+        <label hidden id="numBox"
+          >起始编号<input id="number" type="number" min="0" max="999999999" value="1" required
+        /></label>
+        <div class="location">
+          保存位置<button id="destination" type="button" data-icon="folder"><span>与原图相同</span></button
+          ><button type="button" id="same" data-icon="reset" title="与原图相同"></button>
+        </div>
+        <p id="summary"></p>
+        <div class="dialog-actions">
+          <button data-close type="button">取消</button
+          ><button id="confirmExport" class="primary" type="submit">开始导出</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="prompt">
+      <div class="dialog-head">
+        <h2></h2>
+        <button data-icon="x" data-close></button>
+      </div>
+      <div class="body"></div>
+      <div class="dialog-actions">
+        <button data-close>取消</button><button class="primary" id="accept">确定</button>
+      </div>
+    </dialog>
+    <dialog id="progress">
+      <h2></h2>
+      <p></p>
+      <progress></progress><button id="cancelJob" class="secondary">停止</button>
+    </dialog>
+    <div id="drop" data-icon="import">松开即可导入照片或文件夹</div>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>

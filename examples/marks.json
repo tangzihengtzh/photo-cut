@@ -1,0 +1,13 @@
+[
+  {
+    "path": "examples/field-notes.png",
+    "expect_crc32": "e732cb7f",
+    "starred": true,
+    "points": [
+      { "x": 110, "y": 146 },
+      { "x": 174, "y": 750 },
+      { "x": 1090, "y": 654 },
+      { "x": 1026, "y": 50 }
+    ]
+  }
+]

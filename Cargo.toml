@@ -1,0 +1,39 @@
+[package]
+name = "photo-cut"
+version = "1.1.0"
+edition = "2024"
+default-run = "photo-cut"
+description = "PhotoCut — 四点透视矫正与批量选片"
+
+[features]
+default = ["desktop"]
+desktop = ["dep:wry", "dep:tao", "dep:rfd"]
+
+[[bin]]
+name = "photo-cut"
+path = "src/main.rs"
+required-features = ["desktop"]
+
+[[bin]]
+name = "photo-cut-cli"
+path = "src/cli.rs"
+
+[dependencies]
+clap = { version = "4.5", features = ["derive"] }
+anyhow = "1"
+crc32fast = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp", "tiff", "gif", "ico", "tga", "pnm", "qoi"] }
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+tempfile = "3"
+walkdir = "2"
+wry = { optional = true, version = "0.55", default-features = false, features = ["protocol", "os-webview"] }
+tao = { version = "0.34", optional = true }
+rfd = { version = "0.15", optional = true }
+
+[profile.release]
+strip = true
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = { version = "0.1", default-features = false }

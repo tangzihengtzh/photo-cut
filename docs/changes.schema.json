@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhotoCut apply v1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["path"],
+    "anyOf": [{ "required": ["points"] }, { "required": ["starred"] }],
+    "additionalProperties": false,
+    "properties": {
+      "path": { "type": "string", "minLength": 1 },
+      "expect_crc32": { "type": "string", "pattern": "^[0-9a-fA-F]{8}$" },
+      "starred": { "type": "boolean" },
+      "normalized": { "type": "boolean", "default": false },
+      "points": {
+        "description": "TL, BL, BR, TR. Empty clears, 1 to 3 saves a draft.",
+        "type": "array",
+        "maxItems": 4,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y"],
+          "properties": {
+            "x": { "type": "number", "minimum": 0 },
+            "y": { "type": "number", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "if": { "required": ["normalized"], "properties": { "normalized": { "const": true } } },
+    "then": {
+      "properties": {
+        "points": {
+          "items": { "properties": { "x": { "maximum": 1 }, "y": { "maximum": 1 } } }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "photocut-ui-tests",
+  "private": true,
+  "scripts": { "test": "node --test ui_smoke.cjs" },
+  "devDependencies": { "jsdom": "26.1.0" }
+}
